@@ -166,3 +166,5 @@ label{
     min-height: calc(100vh - 120px);
   }
 }
+
+#seeker-message{padding:8px 12px;color:#174f37;font-weight:600;}

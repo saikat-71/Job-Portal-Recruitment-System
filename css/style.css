@@ -1107,3 +1107,16 @@ textarea {
     background: #7f1d1d;
     text-decoration: none;
 }
+
+
+/* Logged-in home navigation logout button */
+.main-nav .nav-button.logout-link {
+    color: #ffffff;
+    background: #a92d2d;
+    border: 1px solid #a92d2d;
+}
+.main-nav .nav-button.logout-link:hover {
+    color: #ffffff;
+    background: #7f1d1d;
+    border-color: #7f1d1d;
+}

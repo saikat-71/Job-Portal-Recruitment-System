@@ -1,0 +1,24 @@
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs and temporary files
+*.log
+error_log
+*.tmp
+*.temp
+
+# Uploaded user content (keep folder protection files and placeholders)
+uploads/*
+!uploads/.htaccess
+!uploads/resumes/
+uploads/resumes/*
+!uploads/resumes/.htaccess
+!uploads/resumes/.gitkeep
+
+# Local backup files
+*.bak
+*.old
+*.zip
