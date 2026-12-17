@@ -291,6 +291,10 @@ th {
     z-index: 20;
 }
 
+.admin-dashboard .php-flash {
+    display: none;
+}
+
 @media (max-width: 700px) {
     .header {
         padding: 0 10px;

@@ -133,8 +133,116 @@ case 'profile-update':
   case 'account-delete':
    requireLogin();$id=(int)$_SESSION['user']['id'];$user=$users->getUserByEmail($_SESSION['user']['email']);if(!$user||!password_verify($_POST['password']??'',$user['password']))throw new Exception('Enter your current password to delete the account.');$users->deleteUser($id,0);$_SESSION=[];session_destroy();header('Location: '.APP_BASE.'/index.php?page=home&account_deleted=1');exit;
   case 'admin-user':
-   needRoleForPost(['Admin']);$name=trim($_POST['name']??'');$email=strtolower(trim($_POST['email']??''));$role=$_POST['role']??'';$password=$_POST['password']??'';$status=$_POST['status']??'Active';if($name===''||!filter_var($email,FILTER_VALIDATE_EMAIL)||strlen($password)<8||!in_array($role,['Admin','Recruiter','Job Seeker','HR Manager'],true)||!in_array($status,['Active','Inactive'],true))throw new Exception('Check user information. Password must be at least 8 characters.');if($users->getUserByEmail($email))throw new Exception('Email already exists.');if(!$users->createByAdmin($name,$email,$role,$password,$status))throw new Exception('User account could not be created.');$_SESSION['form_success']='New user account created.';backTo($return);
-  case 'admin-user-update': needRoleForPost(['Admin']);$id=(int)($_POST['user_id']??0);$name=trim($_POST['name']??'');$email=strtolower(trim($_POST['email']??''));$role=$_POST['role']??'';$status=$_POST['status']??'';$password=$_POST['password']??'';if($id<1||$name===''||!filter_var($email,FILTER_VALIDATE_EMAIL)||!in_array($role,['Admin','Recruiter','Job Seeker','HR Manager'],true)||!in_array($status,['Active','Inactive'],true)||($password!==''&&strlen($password)<8))throw new Exception('Check user information. A new password must contain at least 8 characters.');if($id===(int)$_SESSION['user']['id']&&($status!=='Active'||$role!=='Admin'))throw new Exception('You cannot deactivate or change the role of your own Admin account.');$old=$users->getUserById($id);if(!$old)throw new Exception('User not found.');if($old['role']==='Admin'&&$old['status']==='Active'&&($role!=='Admin'||$status!=='Active')&&$users->activeAdminCount()<=1)throw new Exception('At least one active Admin account must remain.');if(!$users->updateByAdmin($id,$name,$email,$role,$status,$password))throw new Exception('User could not be updated. The email may already be in use.');$_SESSION['form_success']='User information updated.';backTo('admin-users');
+    needRoleForPost(['Admin']);
+
+    $name = trim($_POST['name'] ?? '');
+    $email = strtolower(trim($_POST['email'] ?? ''));
+    $role = $_POST['role'] ?? '';
+    $password = $_POST['password'] ?? '';
+    $status = $_POST['status'] ?? 'Active';
+
+    $gender = trim($_POST['gender'] ?? '');
+    $dob = ($_POST['dob'] ?? '') ?: null;
+    $contact = trim($_POST['contact'] ?? '');
+    $address = trim($_POST['address'] ?? '');
+
+    if (
+        $name === '' ||
+        !filter_var($email, FILTER_VALIDATE_EMAIL) ||
+        strlen($password) < 8 ||
+        !in_array($role, ['Admin', 'Recruiter', 'Job Seeker', 'HR Manager'], true) ||
+        !in_array($status, ['Active', 'Inactive'], true)
+    ) {
+        throw new Exception('Check user information. Password must be at least 8 characters.');
+    }
+
+    if ($users->getUserByEmail($email)) {
+        throw new Exception('Email already exists.');
+    }
+
+    if (!$users->createByAdmin(
+        $name,
+        $email,
+        $role,
+        $password,
+        $status,
+        $gender ?: null,
+        $dob,
+        $contact ?: null,
+        $address ?: null
+    )) {
+        throw new Exception('User account could not be created.');
+    }
+
+    $_SESSION['form_success'] = 'New user account created.';
+
+    backTo($return);
+
+case 'admin-user-update':
+
+    needRoleForPost(['Admin']);
+
+    $id = (int)($_POST['user_id'] ?? 0);
+    $name = trim($_POST['name'] ?? '');
+    $email = strtolower(trim($_POST['email'] ?? ''));
+    $role = $_POST['role'] ?? '';
+    $status = $_POST['status'] ?? '';
+    $password = $_POST['password'] ?? '';
+
+    $gender = trim($_POST['gender'] ?? '');
+    $dob = ($_POST['dob'] ?? '') ?: null;
+    $contact = trim($_POST['contact'] ?? '');
+    $address = trim($_POST['address'] ?? '');
+
+    if (
+        $id < 1 ||
+        $name === '' ||
+        !filter_var($email, FILTER_VALIDATE_EMAIL) ||
+        !in_array($role, ['Admin', 'Recruiter', 'Job Seeker', 'HR Manager'], true) ||
+        !in_array($status, ['Active', 'Inactive'], true) ||
+        ($password !== '' && strlen($password) < 8)
+    ) {
+        throw new Exception('Check user information. A new password must contain at least 8 characters.');
+    }
+
+    if ($id === (int)$_SESSION['user']['id'] &&
+        ($status !== 'Active' || $role !== 'Admin')) {
+        throw new Exception('You cannot deactivate or change the role of your own Admin account.');
+    }
+
+    $old = $users->getUserById($id);
+
+    if (!$old) {
+        throw new Exception('User not found.');
+    }
+
+    if (
+        $old['role'] === 'Admin' &&
+        $old['status'] === 'Active' &&
+        ($role !== 'Admin' || $status !== 'Active') &&
+        $users->activeAdminCount() <= 1
+    ) {
+        throw new Exception('At least one active Admin account must remain.');
+    }
+
+    if (!$users->updateByAdmin(
+        $id,
+        $name,
+        $email,
+        $role,
+        $status,
+        $password,
+        $gender ?: null,
+        $dob,
+        $contact ?: null,
+        $address ?: null
+    )) {
+        throw new Exception('User could not be updated. The email may already be in use.');
+    }
+
+    $_SESSION['form_success'] = 'User information updated.';
+
+    backTo('admin-users');
   case 'admin-user-status': needRoleForPost(['Admin']);$id=(int)($_POST['user_id']??0);$status=$_POST['status']??'Inactive';$target=$users->getUserById($id);if(!$target)throw new Exception('User not found.');if(!in_array($status,['Active','Inactive'],true))throw new Exception('Invalid user status.');if($id===(int)$_SESSION['user']['id']&&$status!=='Active')throw new Exception('You cannot deactivate your own account.');if($target['role']==='Admin'&&$target['status']==='Active'&&$status==='Inactive'&&$users->activeAdminCount()<=1)throw new Exception('At least one active Admin account must remain.');if(!$users->updateUserStatus($id,$status))throw new Exception('Could not update user status.');$_SESSION['form_success']='User status saved.';backTo('admin-users');
   case 'admin-user-delete': needRoleForPost(['Admin']);$deleteId=(int)($_POST['user_id']??0);$target=$users->getUserById($deleteId);if(!$target)throw new Exception('User not found.');if($target['role']==='Admin'&&$target['status']==='Active'&&$users->activeAdminCount()<=1)throw new Exception('At least one active Admin account must remain.');if(!$users->deleteUser($deleteId,(int)$_SESSION['user']['id']))throw new Exception('Could not delete this user.');$_SESSION['form_success']='User deleted.';backTo('admin-users');
   case 'admin-category': needRoleForPost(['Admin']);$name=trim($_POST['categoryname']??'');$desc=trim($_POST['description']??'');$status=$_POST['status']??'Active';$id=(int)($_POST['category_id']??0);if($name===''||$desc===''||!in_array($status,['Active','Inactive'],true))throw new Exception('Enter a category name, description and valid status.');if($id){if(!$portal->updateCategory($id,$name,$desc,$status))throw new Exception('Category could not be updated. Check whether the name is already used.');$_SESSION['form_success']='Job category updated.';}else{if(!$portal->createCategory($name,$desc,$status))throw new Exception('Category could not be created. The category name may already exist.');$_SESSION['form_success']='Job category created.';}backTo('admin-job-categories');

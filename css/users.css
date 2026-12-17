@@ -13,6 +13,7 @@
     font-size: 14px;
 }
 
+/* Add New User Button */
 .add-btn {
     background-color: #286b63;
     color: white;
@@ -27,6 +28,7 @@
     background-color: #285f58;
 }
 
+/* Edit Button */
 .edit-btn {
     background-color: #e8edf5;
     color: #285f58;
@@ -42,11 +44,39 @@
     background-color: #d8e1ef;
 }
 
+/* Activate and Deactivate Buttons */
+.status-btn {
+    padding: 7px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-right: 5px;
+}
+
+.deactivate-btn {
+    background-color: #fff0d6;
+    color: #a66b00;
+}
+
+.deactivate-btn:hover {
+    background-color: #ffe2ad;
+}
+
+.activate-btn {
+    background-color: #dff3e5;
+    color: #26733d;
+}
+
+.activate-btn:hover {
+    background-color: #c7e9d1;
+}
+
+/* Delete Button */
 .delete-btn {
     background-color: #f5e5e5;
     color: #a33;
     border: none;
-    padding: 8px 12px;
+    padding: 7px 12px;
     border-radius: 4px;
     cursor: pointer;
 }
@@ -55,6 +85,7 @@
     background-color: #ebcccc;
 }
 
+/* Add and Edit User Form */
 .user-form {
     background-color: white;
     padding: 25px;
@@ -75,14 +106,23 @@
     color: #333;
 }
 
-.user-form input, .user-form select {
+.user-form input,
+.user-form select,
+.user-form textarea {
     width: 95%;
     padding: 12px;
     border: 1px solid #ddd;
     border-radius: 5px;
     font-size: 14px;
+    font-family: Arial, sans-serif;
+    box-sizing: border-box;
 }
 
+.user-form textarea {
+    resize: vertical;
+}
+
+/* Submit Button */
 #submitBtn {
     background-color: #286b63;
     color: white;
@@ -97,6 +137,7 @@
     background-color: #285f58;
 }
 
+/* Cancel Button */
 .cancel-btn {
     background-color: #eee;
     color: #333;
@@ -112,26 +153,39 @@
     background-color: #ddd;
 }
 
+/* Hide Form */
 .hidden {
     display: none;
 }
 
+/* Hide login success flash message on User Management page */
+body.admin-users-page .php-flash {
+    display: none !important;
+}
+
+/* Responsive Design */
 @media (max-width: 700px) {
+
     .user-controls {
         display: block;
     }
+
     .user-controls input {
         width: 90%;
         margin-bottom: 15px;
     }
+
     .add-btn {
         display: inline-block;
     }
+
     .user-form {
         width: 85%;
         padding: 15px;
     }
-    .user-form input, .user-form select {
+
+    .user-form input,
+    .user-form select {
         width: 90%;
     }
 }

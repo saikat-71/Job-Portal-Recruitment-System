@@ -13,18 +13,8 @@
 <script>window.APP_BASE = <?= json_encode(APP_BASE) ?>;</script>
 </head>
 <body class="admin-dashboard">
-<div>
-    <?php
-    $oldSuccess = $_SESSION['form_success'] ?? null;
-    unset($_SESSION['form_success']);
-
-    require APP_ROOT . '/View/Layouts/flash.php';
-
-    if ($oldSuccess !== null) {
-        $_SESSION['form_success'] = $oldSuccess;
-    }
-    ?>
-</div><div class="header">
+<?php require APP_ROOT . '/View/Layouts/flash.php'; ?>
+<div class="header">
 <div class="logo">
     <a href="<?= APP_BASE ?>/index.php">
         <img alt="JobPortal" src="<?= APP_BASE ?>/images/logo.svg"/>
