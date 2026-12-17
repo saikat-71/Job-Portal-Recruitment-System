@@ -74,7 +74,27 @@
 </div>
 <div id="profileSection" style="display:none;">
 <h1>My Profile</h1>
-<form action="<?= APP_BASE ?>/Controller/Forms/formController.php" id="adminProfileForm" method="post"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"/><input name="form_type" type="hidden" value="profile-update"/><input name="return_page" type="hidden" value="admin-dashboard"/>
+<form action="<?= APP_BASE ?>/Controller/Forms/formController.php" id="adminProfileForm" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+    <input type="hidden" name="form_type" value="profile-update">
+    <input type="hidden" name="return_page" value="admin-dashboard">
+<label>Profile Picture</label>
+<img
+    src="<?= !empty($pageData['profile']['profile_picture'])
+        ? APP_BASE.'/'.e($pageData['profile']['profile_picture'])
+        : APP_BASE.'/images/profile-placeholder.svg' ?>"
+    alt="Profile Picture"
+    width="120"
+    height="120"
+    style="display:block; margin:10px 0; border-radius:50%; object-fit:cover;"
+/>
+<input
+    type="file"
+    id="profilePicture"
+    name="profile_picture"
+    accept="image/*"
+    disabled
+/>
 <label>Full Name</label>
 <input disabled id="profileName" name="name" required type="text" value="<?= e($pageData['profile']['name'] ?? '') ?>"/>
 <label>Email</label>
