@@ -103,8 +103,31 @@
 <input disabled id="profileEmail" name="email" required type="email" value="<?= e($pageData['profile']['email'] ?? '') ?>"/>
 <label>Role</label>
 <input disabled id="profileRole" name="profilerole" type="text" value="Admin"/>
+
 <label>Gender</label>
-<input disabled id="profileGender" name="gender" type="text" value="<?= e($pageData['profile']['gender'] ?? '') ?>"/>
+<select id="profileGender" name="gender" disabled>
+
+    <option value="Male"
+        <?= ($pageData['profile']['gender'] ?? '') === 'Male' ? 'selected' : '' ?>>
+        Male
+    </option>
+
+    <option value="Female"
+        <?= ($pageData['profile']['gender'] ?? '') === 'Female' ? 'selected' : '' ?>>
+        Female
+    </option>
+
+    <option value="Other"
+        <?= ($pageData['profile']['gender'] ?? '') === 'Other' ? 'selected' : '' ?>>
+        Other
+    </option>
+
+    <option value="Prefer not to say"
+        <?= ($pageData['profile']['gender'] ?? '') === 'Prefer not to say' ? 'selected' : '' ?>>
+        Prefer not to say
+    </option>
+</select>
+
 <label>Date of Birth</label>
 <input disabled id="profileDOB" name="dob" type="date" value="<?= e($pageData['profile']['dob'] ?? '') ?>"/>
 <label>Contact</label>

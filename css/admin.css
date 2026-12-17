@@ -90,8 +90,8 @@ body {
     color: white;
 }
 
-.sidebar a[href="../login.html"]:hover {
-    background-color: #dc3545;
+.sidebar a[data-logout]:hover {
+    background-color: #d03040;
     color: white;
 }
 
@@ -203,7 +203,9 @@ th {
     color: #444;
 }
 
-#adminProfileForm input, #adminProfileForm textarea {
+#adminProfileForm input,
+#adminProfileForm textarea,
+#adminProfileForm select {
     display: block;
     width: 100%;
     padding: 11px;
@@ -214,7 +216,9 @@ th {
     box-sizing: border-box;
 }
 
-#adminProfileForm input:disabled, #adminProfileForm textarea:disabled {
+#adminProfileForm input:disabled,
+#adminProfileForm textarea:disabled,
+#adminProfileForm select:disabled {
     background-color: #f1f3f5;
     color: #555;
 }
