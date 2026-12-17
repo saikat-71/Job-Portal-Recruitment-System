@@ -15,14 +15,16 @@
 <body><div><?php require APP_ROOT . '/View/Layouts/flash.php'; ?></div>
 <div class="header">
 <div class="logo">
-<img alt="JobPortal" src="<?= APP_BASE ?>/images/logo.svg"/>
+    <a href="<?= APP_BASE ?>/index.php">
+        <img alt="JobPortal" src="<?= APP_BASE ?>/images/logo.svg"/>
+    </a>
 </div>
 <h3>Admin Dashboard</h3>
 <div class="user-info">
 <img alt="Profile" src="<?= !empty($pageData['profile']['profile_picture']) ? APP_BASE.'/'.e($pageData['profile']['profile_picture']) : APP_BASE.'/images/profile-placeholder.svg' ?>"/>
 <div>
 <h4 id="headerName"><?= e($_SESSION['user']['name'] ?? '') ?></h4>
-<p>Admin Dashboard</p>
+<p>Admin</p>
 </div>
 </div>
 </div>

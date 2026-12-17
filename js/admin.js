@@ -18,6 +18,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         var ids = [
             "profilePicture",
+            "profileEmail",
             "profileName",
             "profileGender",
             "profileDOB",

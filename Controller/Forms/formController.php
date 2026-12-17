@@ -42,11 +42,91 @@ try{
   case 'logout':
    requireLogin();$selector='';if(!empty($_COOKIE['jobportal_remember'])){$parts=explode(':',$_COOKIE['jobportal_remember'],2);$selector=$parts[0]??'';if($selector!=='')$users->deleteRememberToken($selector);}
    setcookie('jobportal_remember','',['expires'=>time()-3600,'path'=>APP_BASE ?: '/','secure'=>!empty($_SERVER['HTTPS']),'httponly'=>true,'samesite'=>'Lax']);$_SESSION=[];if(ini_get('session.use_cookies')){$p=session_get_cookie_params();setcookie(session_name(),'',['expires'=>time()-42000,'path'=>$p['path'],'domain'=>$p['domain'],'secure'=>$p['secure'],'httponly'=>$p['httponly'],'samesite'=>'Lax']);}session_destroy();header('Location: '.APP_BASE.'/index.php?page=login&logged_out=1');exit;
-  case 'profile-update':
-   requireLogin();$id=(int)$_SESSION['user']['id'];$name=trim($_POST['name']??'');if($name==='')throw new Exception('Name is required.');
-   $picture=null;if(isset($_FILES['profile_picture'])&&$_FILES['profile_picture']['error']!==UPLOAD_ERR_NO_FILE){$file=$_FILES['profile_picture'];if($file['error']!==UPLOAD_ERR_OK||$file['size']>2*1024*1024)throw new Exception('Profile image must be 2 MB or smaller.');$mime=(new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);$types=['image/jpeg'=>'jpg','image/png'=>'png','image/gif'=>'gif','image/webp'=>'webp'];if(!isset($types[$mime]))throw new Exception('Only JPG, PNG, GIF and WEBP images are allowed.');$folder=APP_ROOT.'/uploads';if(!is_dir($folder))mkdir($folder,0775,true);$filename='profile_'.$id.'_'.bin2hex(random_bytes(5)).'.'.$types[$mime];if(!move_uploaded_file($file['tmp_name'],$folder.'/'.$filename))throw new Exception('Could not upload profile picture.');$picture='uploads/'.$filename;}
-   if(!$users->updateProfile($id,$name,trim($_POST['gender']??''),($_POST['dob']??'')?:null,trim($_POST['contact']??''),trim($_POST['address']??''),$picture))throw new Exception('Profile could not be updated.');
-   $_SESSION['user']['name']=$name;$_SESSION['form_success']='Profile information updated.';backTo($return);
+
+case 'profile-update':
+    requireLogin();
+
+    $id = (int)$_SESSION['user']['id'];
+
+    $name = trim($_POST['name'] ?? '');
+    $email = strtolower(trim($_POST['email'] ?? ''));
+
+    if ($name === '') {
+        throw new Exception('Name is required.');
+    }
+
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        throw new Exception('Enter a valid email address.');
+    }
+
+    // Check whether another user already uses this email
+    $existingEmail = $users->getUserByEmail($email);
+
+    if ($existingEmail && (int)$existingEmail['id'] !== $id) {
+        throw new Exception('This email is already in use.');
+    }
+
+    $picture = null;
+
+    if (isset($_FILES['profile_picture']) &&
+        $_FILES['profile_picture']['error'] !== UPLOAD_ERR_NO_FILE) {
+
+        $file = $_FILES['profile_picture'];
+
+        if ($file['error'] !== UPLOAD_ERR_OK ||
+            $file['size'] > 2 * 1024 * 1024) {
+            throw new Exception('Profile image must be 2 MB or smaller.');
+        }
+
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+
+        $types = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/gif' => 'gif',
+            'image/webp' => 'webp'
+        ];
+
+        if (!isset($types[$mime])) {
+            throw new Exception('Only JPG, PNG, GIF and WEBP images are allowed.');
+        }
+
+        $folder = APP_ROOT . '/uploads';
+
+        if (!is_dir($folder)) {
+            mkdir($folder, 0775, true);
+        }
+
+        $filename = 'profile_' . $id . '_' .
+                    bin2hex(random_bytes(5)) . '.' . $types[$mime];
+
+        if (!move_uploaded_file($file['tmp_name'], $folder . '/' . $filename)) {
+            throw new Exception('Could not upload profile picture.');
+        }
+
+        $picture = 'uploads/' . $filename;
+    }
+
+    if (!$users->updateProfile(
+        $id,
+        $name,
+        $email,
+        trim($_POST['gender'] ?? ''),
+        ($_POST['dob'] ?? '') ?: null,
+        trim($_POST['contact'] ?? ''),
+        trim($_POST['address'] ?? ''),
+        $picture
+    )) {
+        throw new Exception('Profile could not be updated.');
+    }
+
+    $_SESSION['user']['name'] = $name;
+    $_SESSION['user']['email'] = $email;
+
+    $_SESSION['form_success'] = 'Profile information updated.';
+
+    backTo($return);
+
   case 'password-change':
    requireLogin();$new=$_POST['new_password']??'';if(strlen($new)<8||$new!==($_POST['confirm_password']??''))throw new Exception('New password must be at least 8 characters and both password fields must match.');if(!$users->changePassword((int)$_SESSION['user']['id'],$_POST['current_password']??'',$new))throw new Exception('Current password is incorrect.');$_SESSION['form_success']='Password changed successfully.';backTo('profile');
   case 'reset-password': throw new Exception('Public password reset is disabled. Contact the system administrator.');

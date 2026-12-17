@@ -52,18 +52,39 @@ class UserModel
         return $user;
     }
 
-    public function updateProfile($id, $name, $gender, $dob, $contact, $address, $picture = null)
-    {
-        $conn = $this->connection();
-        if ($picture !== null) {
-            $stmt = $conn->prepare('UPDATE users SET name=?,gender=?,dob=?,contact=?,address=?,profile_picture=? WHERE id=?');
-            $stmt->bind_param('ssssssi', $name,$gender,$dob,$contact,$address,$picture,$id);
-        } else {
-            $stmt = $conn->prepare('UPDATE users SET name=?,gender=?,dob=?,contact=?,address=? WHERE id=?');
-            $stmt->bind_param('sssssi', $name,$gender,$dob,$contact,$address,$id);
-        }
-        $ok = $stmt->execute(); $stmt->close(); $conn->close(); return $ok;
+
+public function updateProfile($id, $name, $email, $gender, $dob, $contact, $address, $picture = null)
+{
+    $conn = $this->connection();
+
+    if ($picture !== null) {
+        $stmt = $conn->prepare(
+            'UPDATE users SET name=?, email=?, gender=?, dob=?, contact=?, address=?, profile_picture=? WHERE id=?'
+        );
+
+        $stmt->bind_param(
+            'sssssssi',
+            $name, $email, $gender, $dob, $contact, $address, $picture, $id
+        );
+    } else {
+        $stmt = $conn->prepare(
+            'UPDATE users SET name=?, email=?, gender=?, dob=?, contact=?, address=? WHERE id=?'
+        );
+
+        $stmt->bind_param(
+            'ssssssi',
+            $name, $email, $gender, $dob, $contact, $address, $id
+        );
     }
+
+    $ok = $stmt->execute();
+
+    $stmt->close();
+    $conn->close();
+
+    return $ok;
+}
+
 
     public function changePassword($id, $currentPassword, $newPassword)
     {

@@ -24,9 +24,15 @@ body {
     justify-self: start;
 }
 
+.logo a {
+    display: inline-block;
+    cursor: pointer;
+}
+
 .logo img {
     width: 135px;
     height: 40px;
+    cursor: pointer;
 }
 
 .header h3 {
@@ -175,6 +181,13 @@ th {
     margin-top: 20px;
     margin-bottom: 40px;
     border-radius: 8px;
+}
+
+#profileSection img {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    object-fit: cover;
 }
 
 #profileSection h1 {
