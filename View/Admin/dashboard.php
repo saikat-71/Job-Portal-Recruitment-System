@@ -7,13 +7,24 @@
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Admin Dashboard | JobPortal</title>
 <link href="<?= APP_BASE ?>/images/favicon.svg" rel="icon"/>
-<link href="<?= APP_BASE ?>/css/admin.css" rel="stylesheet"/>
 <link rel="stylesheet" href="<?= APP_BASE ?>/css/php-validation.css">
+<link rel="stylesheet" href="<?= APP_BASE ?>/css/responsive.css?v=<?= time() ?>">
+<link rel="stylesheet" href="<?= APP_BASE ?>/css/admin.css?v=<?= filemtime(APP_ROOT . '/css/admin.css') ?>">
 <script>window.APP_BASE = <?= json_encode(APP_BASE) ?>;</script>
-<link rel="stylesheet" href="<?= APP_BASE ?>/css/responsive.css">
 </head>
-<body><div><?php require APP_ROOT . '/View/Layouts/flash.php'; ?></div>
-<div class="header">
+<body class="admin-dashboard">
+<div>
+    <?php
+    $oldSuccess = $_SESSION['form_success'] ?? null;
+    unset($_SESSION['form_success']);
+
+    require APP_ROOT . '/View/Layouts/flash.php';
+
+    if ($oldSuccess !== null) {
+        $_SESSION['form_success'] = $oldSuccess;
+    }
+    ?>
+</div><div class="header">
 <div class="logo">
     <a href="<?= APP_BASE ?>/index.php">
         <img alt="JobPortal" src="<?= APP_BASE ?>/images/logo.svg"/>
