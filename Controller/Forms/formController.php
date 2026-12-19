@@ -42,19 +42,207 @@ try{
   case 'logout':
    requireLogin();$selector='';if(!empty($_COOKIE['jobportal_remember'])){$parts=explode(':',$_COOKIE['jobportal_remember'],2);$selector=$parts[0]??'';if($selector!=='')$users->deleteRememberToken($selector);}
    setcookie('jobportal_remember','',['expires'=>time()-3600,'path'=>APP_BASE ?: '/','secure'=>!empty($_SERVER['HTTPS']),'httponly'=>true,'samesite'=>'Lax']);$_SESSION=[];if(ini_get('session.use_cookies')){$p=session_get_cookie_params();setcookie(session_name(),'',['expires'=>time()-42000,'path'=>$p['path'],'domain'=>$p['domain'],'secure'=>$p['secure'],'httponly'=>$p['httponly'],'samesite'=>'Lax']);}session_destroy();header('Location: '.APP_BASE.'/index.php?page=login&logged_out=1');exit;
-  case 'profile-update':
-   requireLogin();$id=(int)$_SESSION['user']['id'];$name=trim($_POST['name']??'');if($name==='')throw new Exception('Name is required.');
-   $picture=null;if(isset($_FILES['profile_picture'])&&$_FILES['profile_picture']['error']!==UPLOAD_ERR_NO_FILE){$file=$_FILES['profile_picture'];if($file['error']!==UPLOAD_ERR_OK||$file['size']>2*1024*1024)throw new Exception('Profile image must be 2 MB or smaller.');$mime=(new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);$types=['image/jpeg'=>'jpg','image/png'=>'png','image/gif'=>'gif','image/webp'=>'webp'];if(!isset($types[$mime]))throw new Exception('Only JPG, PNG, GIF and WEBP images are allowed.');$folder=APP_ROOT.'/uploads';if(!is_dir($folder))mkdir($folder,0775,true);$filename='profile_'.$id.'_'.bin2hex(random_bytes(5)).'.'.$types[$mime];if(!move_uploaded_file($file['tmp_name'],$folder.'/'.$filename))throw new Exception('Could not upload profile picture.');$picture='uploads/'.$filename;}
-   if(!$users->updateProfile($id,$name,trim($_POST['gender']??''),($_POST['dob']??'')?:null,trim($_POST['contact']??''),trim($_POST['address']??''),$picture))throw new Exception('Profile could not be updated.');
-   $_SESSION['user']['name']=$name;$_SESSION['form_success']='Profile information updated.';backTo($return);
+
+case 'profile-update':
+    requireLogin();
+
+    $id = (int)$_SESSION['user']['id'];
+
+    $name = trim($_POST['name'] ?? '');
+    $email = strtolower(trim($_POST['email'] ?? ''));
+
+    if ($name === '') {
+        throw new Exception('Name is required.');
+    }
+
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        throw new Exception('Enter a valid email address.');
+    }
+
+    // Check whether another user already uses this email
+    $existingEmail = $users->getUserByEmail($email);
+
+    if ($existingEmail && (int)$existingEmail['id'] !== $id) {
+        throw new Exception('This email is already in use.');
+    }
+
+    $picture = null;
+
+    if (isset($_FILES['profile_picture']) &&
+        $_FILES['profile_picture']['error'] !== UPLOAD_ERR_NO_FILE) {
+
+        $file = $_FILES['profile_picture'];
+
+        if ($file['error'] !== UPLOAD_ERR_OK ||
+            $file['size'] > 2 * 1024 * 1024) {
+            throw new Exception('Profile image must be 2 MB or smaller.');
+        }
+
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+
+        $types = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/gif' => 'gif',
+            'image/webp' => 'webp'
+        ];
+
+        if (!isset($types[$mime])) {
+            throw new Exception('Only JPG, PNG, GIF and WEBP images are allowed.');
+        }
+
+        $folder = APP_ROOT . '/uploads';
+
+        if (!is_dir($folder)) {
+            mkdir($folder, 0775, true);
+        }
+
+        $filename = 'profile_' . $id . '_' .
+                    bin2hex(random_bytes(5)) . '.' . $types[$mime];
+
+        if (!move_uploaded_file($file['tmp_name'], $folder . '/' . $filename)) {
+            throw new Exception('Could not upload profile picture.');
+        }
+
+        $picture = 'uploads/' . $filename;
+    }
+
+    if (!$users->updateProfile(
+        $id,
+        $name,
+        $email,
+        trim($_POST['gender'] ?? ''),
+        ($_POST['dob'] ?? '') ?: null,
+        trim($_POST['contact'] ?? ''),
+        trim($_POST['address'] ?? ''),
+        $picture
+    )) {
+        throw new Exception('Profile could not be updated.');
+    }
+
+    $_SESSION['user']['name'] = $name;
+    $_SESSION['user']['email'] = $email;
+
+    $_SESSION['form_success'] = 'Profile information updated.';
+
+    backTo($return);
+
   case 'password-change':
    requireLogin();$new=$_POST['new_password']??'';if(strlen($new)<8||$new!==($_POST['confirm_password']??''))throw new Exception('New password must be at least 8 characters and both password fields must match.');if(!$users->changePassword((int)$_SESSION['user']['id'],$_POST['current_password']??'',$new))throw new Exception('Current password is incorrect.');$_SESSION['form_success']='Password changed successfully.';backTo('profile');
   case 'reset-password': throw new Exception('Public password reset is disabled. Contact the system administrator.');
   case 'account-delete':
    requireLogin();$id=(int)$_SESSION['user']['id'];$user=$users->getUserByEmail($_SESSION['user']['email']);if(!$user||!password_verify($_POST['password']??'',$user['password']))throw new Exception('Enter your current password to delete the account.');$users->deleteUser($id,0);$_SESSION=[];session_destroy();header('Location: '.APP_BASE.'/index.php?page=home&account_deleted=1');exit;
   case 'admin-user':
-   needRoleForPost(['Admin']);$name=trim($_POST['name']??'');$email=strtolower(trim($_POST['email']??''));$role=$_POST['role']??'';$password=$_POST['password']??'';$status=$_POST['status']??'Active';if($name===''||!filter_var($email,FILTER_VALIDATE_EMAIL)||strlen($password)<8||!in_array($role,['Admin','Recruiter','Job Seeker','HR Manager'],true)||!in_array($status,['Active','Inactive'],true))throw new Exception('Check user information. Password must be at least 8 characters.');if($users->getUserByEmail($email))throw new Exception('Email already exists.');if(!$users->createByAdmin($name,$email,$role,$password,$status))throw new Exception('User account could not be created.');$_SESSION['form_success']='New user account created.';backTo($return);
-  case 'admin-user-update': needRoleForPost(['Admin']);$id=(int)($_POST['user_id']??0);$name=trim($_POST['name']??'');$email=strtolower(trim($_POST['email']??''));$role=$_POST['role']??'';$status=$_POST['status']??'';$password=$_POST['password']??'';if($id<1||$name===''||!filter_var($email,FILTER_VALIDATE_EMAIL)||!in_array($role,['Admin','Recruiter','Job Seeker','HR Manager'],true)||!in_array($status,['Active','Inactive'],true)||($password!==''&&strlen($password)<8))throw new Exception('Check user information. A new password must contain at least 8 characters.');if($id===(int)$_SESSION['user']['id']&&($status!=='Active'||$role!=='Admin'))throw new Exception('You cannot deactivate or change the role of your own Admin account.');$old=$users->getUserById($id);if(!$old)throw new Exception('User not found.');if($old['role']==='Admin'&&$old['status']==='Active'&&($role!=='Admin'||$status!=='Active')&&$users->activeAdminCount()<=1)throw new Exception('At least one active Admin account must remain.');if(!$users->updateByAdmin($id,$name,$email,$role,$status,$password))throw new Exception('User could not be updated. The email may already be in use.');$_SESSION['form_success']='User information updated.';backTo('admin-users');
+    needRoleForPost(['Admin']);
+
+    $name = trim($_POST['name'] ?? '');
+    $email = strtolower(trim($_POST['email'] ?? ''));
+    $role = $_POST['role'] ?? '';
+    $password = $_POST['password'] ?? '';
+    $status = $_POST['status'] ?? 'Active';
+
+    $gender = trim($_POST['gender'] ?? '');
+    $dob = ($_POST['dob'] ?? '') ?: null;
+    $contact = trim($_POST['contact'] ?? '');
+    $address = trim($_POST['address'] ?? '');
+
+    if (
+        $name === '' ||
+        !filter_var($email, FILTER_VALIDATE_EMAIL) ||
+        strlen($password) < 8 ||
+        !in_array($role, ['Admin', 'Recruiter', 'Job Seeker', 'HR Manager'], true) ||
+        !in_array($status, ['Active', 'Inactive'], true)
+    ) {
+        throw new Exception('Check user information. Password must be at least 8 characters.');
+    }
+
+    if ($users->getUserByEmail($email)) {
+        throw new Exception('Email already exists.');
+    }
+
+    if (!$users->createByAdmin(
+        $name,
+        $email,
+        $role,
+        $password,
+        $status,
+        $gender ?: null,
+        $dob,
+        $contact ?: null,
+        $address ?: null
+    )) {
+        throw new Exception('User account could not be created.');
+    }
+
+    $_SESSION['form_success'] = 'New user account created.';
+
+    backTo($return);
+
+case 'admin-user-update':
+
+    needRoleForPost(['Admin']);
+
+    $id = (int)($_POST['user_id'] ?? 0);
+    $name = trim($_POST['name'] ?? '');
+    $email = strtolower(trim($_POST['email'] ?? ''));
+    $role = $_POST['role'] ?? '';
+    $status = $_POST['status'] ?? '';
+    $password = $_POST['password'] ?? '';
+
+    $gender = trim($_POST['gender'] ?? '');
+    $dob = ($_POST['dob'] ?? '') ?: null;
+    $contact = trim($_POST['contact'] ?? '');
+    $address = trim($_POST['address'] ?? '');
+
+    if (
+        $id < 1 ||
+        $name === '' ||
+        !filter_var($email, FILTER_VALIDATE_EMAIL) ||
+        !in_array($role, ['Admin', 'Recruiter', 'Job Seeker', 'HR Manager'], true) ||
+        !in_array($status, ['Active', 'Inactive'], true) ||
+        ($password !== '' && strlen($password) < 8)
+    ) {
+        throw new Exception('Check user information. A new password must contain at least 8 characters.');
+    }
+
+    if ($id === (int)$_SESSION['user']['id'] &&
+        ($status !== 'Active' || $role !== 'Admin')) {
+        throw new Exception('You cannot deactivate or change the role of your own Admin account.');
+    }
+
+    $old = $users->getUserById($id);
+
+    if (!$old) {
+        throw new Exception('User not found.');
+    }
+
+    if (
+        $old['role'] === 'Admin' &&
+        $old['status'] === 'Active' &&
+        ($role !== 'Admin' || $status !== 'Active') &&
+        $users->activeAdminCount() <= 1
+    ) {
+        throw new Exception('At least one active Admin account must remain.');
+    }
+
+    if (!$users->updateByAdmin(
+        $id,
+        $name,
+        $email,
+        $role,
+        $status,
+        $password,
+        $gender ?: null,
+        $dob,
+        $contact ?: null,
+        $address ?: null
+    )) {
+        throw new Exception('User could not be updated. The email may already be in use.');
+    }
+
+    $_SESSION['form_success'] = 'User information updated.';
+
+    backTo('admin-users');
   case 'admin-user-status': needRoleForPost(['Admin']);$id=(int)($_POST['user_id']??0);$status=$_POST['status']??'Inactive';$target=$users->getUserById($id);if(!$target)throw new Exception('User not found.');if(!in_array($status,['Active','Inactive'],true))throw new Exception('Invalid user status.');if($id===(int)$_SESSION['user']['id']&&$status!=='Active')throw new Exception('You cannot deactivate your own account.');if($target['role']==='Admin'&&$target['status']==='Active'&&$status==='Inactive'&&$users->activeAdminCount()<=1)throw new Exception('At least one active Admin account must remain.');if(!$users->updateUserStatus($id,$status))throw new Exception('Could not update user status.');$_SESSION['form_success']='User status saved.';backTo('admin-users');
   case 'admin-user-delete': needRoleForPost(['Admin']);$deleteId=(int)($_POST['user_id']??0);$target=$users->getUserById($deleteId);if(!$target)throw new Exception('User not found.');if($target['role']==='Admin'&&$target['status']==='Active'&&$users->activeAdminCount()<=1)throw new Exception('At least one active Admin account must remain.');if(!$users->deleteUser($deleteId,(int)$_SESSION['user']['id']))throw new Exception('Could not delete this user.');$_SESSION['form_success']='User deleted.';backTo('admin-users');
   case 'admin-category': needRoleForPost(['Admin']);$name=trim($_POST['categoryname']??'');$desc=trim($_POST['description']??'');$status=$_POST['status']??'Active';$id=(int)($_POST['category_id']??0);if($name===''||$desc===''||!in_array($status,['Active','Inactive'],true))throw new Exception('Enter a category name, description and valid status.');if($id){if(!$portal->updateCategory($id,$name,$desc,$status))throw new Exception('Category could not be updated. Check whether the name is already used.');$_SESSION['form_success']='Job category updated.';}else{if(!$portal->createCategory($name,$desc,$status))throw new Exception('Category could not be created. The category name may already exist.');$_SESSION['form_success']='Job category created.';}backTo('admin-job-categories');

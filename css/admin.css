@@ -24,9 +24,15 @@ body {
     justify-self: start;
 }
 
+.logo a {
+    display: inline-block;
+    cursor: pointer;
+}
+
 .logo img {
     width: 135px;
     height: 40px;
+    cursor: pointer;
 }
 
 .header h3 {
@@ -65,9 +71,11 @@ body {
     background-color: white;
     border-right: 1px solid #ddd;
     position: fixed;
-    top: 55px;
+    top: 65px;
     bottom: 36px;
+    left: 0;
     padding: 20px;
+    box-sizing: border-box;
 }
 
 .sidebar a {
@@ -84,22 +92,23 @@ body {
     color: white;
 }
 
-.sidebar a[href="../login.html"]:hover {
-    background-color: #dc3545;
+.sidebar a[data-logout]:hover {
+    background-color: #d03040;
     color: white;
 }
 
 .main {
-    margin-left: 270px;
-    margin-top: 55px;
+    margin-left: 220px;
+    margin-top: 65px;
     margin-bottom: 36px;
     padding: 25px;
     min-height: 694px;
+    box-sizing: border-box;
 }
 
 .main h1 {
     color: #285f58;
-    margin-bottom: 30px;
+    margin-bottom: 25px;
 }
 
 .cards {
@@ -109,8 +118,8 @@ body {
 .card {
     display: inline-block;
     width: 40%;
-    padding: 20px;
-    margin: 10px;
+    padding: 18px;
+    margin: 8px;
     background-color: white;
     border: 1px solid #ddd;
     border-radius: 8px;
@@ -173,8 +182,15 @@ th {
     background-color: white;
     padding: 25px;
     margin-top: 20px;
-    margin-bottom: 40px;
+    margin-bottom: 30px;
     border-radius: 8px;
+}
+
+#profileSection img {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    object-fit: cover;
 }
 
 #profileSection h1 {
@@ -190,7 +206,9 @@ th {
     color: #444;
 }
 
-#adminProfileForm input, #adminProfileForm textarea {
+#adminProfileForm input,
+#adminProfileForm textarea,
+#adminProfileForm select {
     display: block;
     width: 100%;
     padding: 11px;
@@ -201,7 +219,9 @@ th {
     box-sizing: border-box;
 }
 
-#adminProfileForm input:disabled, #adminProfileForm textarea:disabled {
+#adminProfileForm input:disabled,
+#adminProfileForm textarea:disabled,
+#adminProfileForm select:disabled {
     background-color: #f1f3f5;
     color: #555;
 }
@@ -259,6 +279,21 @@ th {
     margin: 0;
 }
 
+.admin-page .php-flash {
+    position: fixed;
+    top: 75px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 40px);
+    max-width: 1100px;
+    margin: 0 !important;
+    box-sizing: border-box;
+    z-index: 20;
+}
+
+.admin-dashboard .php-flash {
+    display: none;
+}
 
 @media (max-width: 700px) {
     .header {

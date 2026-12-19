@@ -7,22 +7,25 @@
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Admin Dashboard | JobPortal</title>
 <link href="<?= APP_BASE ?>/images/favicon.svg" rel="icon"/>
-<link href="<?= APP_BASE ?>/css/admin.css" rel="stylesheet"/>
 <link rel="stylesheet" href="<?= APP_BASE ?>/css/php-validation.css">
+<link rel="stylesheet" href="<?= APP_BASE ?>/css/responsive.css?v=<?= time() ?>">
+<link rel="stylesheet" href="<?= APP_BASE ?>/css/admin.css?v=<?= filemtime(APP_ROOT . '/css/admin.css') ?>">
 <script>window.APP_BASE = <?= json_encode(APP_BASE) ?>;</script>
-<link rel="stylesheet" href="<?= APP_BASE ?>/css/responsive.css">
 </head>
-<body><div><?php require APP_ROOT . '/View/Layouts/flash.php'; ?></div>
+<body class="admin-dashboard">
+<?php require APP_ROOT . '/View/Layouts/flash.php'; ?>
 <div class="header">
 <div class="logo">
-<img alt="JobPortal" src="<?= APP_BASE ?>/images/logo.svg"/>
+    <a href="<?= APP_BASE ?>/index.php">
+        <img alt="JobPortal" src="<?= APP_BASE ?>/images/logo.svg"/>
+    </a>
 </div>
 <h3>Admin Dashboard</h3>
 <div class="user-info">
 <img alt="Profile" src="<?= !empty($pageData['profile']['profile_picture']) ? APP_BASE.'/'.e($pageData['profile']['profile_picture']) : APP_BASE.'/images/profile-placeholder.svg' ?>"/>
 <div>
 <h4 id="headerName"><?= e($_SESSION['user']['name'] ?? '') ?></h4>
-<p>Admin Dashboard</p>
+<p>Admin</p>
 </div>
 </div>
 </div>
@@ -74,15 +77,58 @@
 </div>
 <div id="profileSection" style="display:none;">
 <h1>My Profile</h1>
-<form action="<?= APP_BASE ?>/Controller/Forms/formController.php" id="adminProfileForm" method="post"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"/><input name="form_type" type="hidden" value="profile-update"/><input name="return_page" type="hidden" value="admin-dashboard"/>
+<form action="<?= APP_BASE ?>/Controller/Forms/formController.php" id="adminProfileForm" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+    <input type="hidden" name="form_type" value="profile-update">
+    <input type="hidden" name="return_page" value="admin-dashboard">
+<label>Profile Picture</label>
+<img
+    src="<?= !empty($pageData['profile']['profile_picture'])
+        ? APP_BASE.'/'.e($pageData['profile']['profile_picture'])
+        : APP_BASE.'/images/profile-placeholder.svg' ?>"
+    alt="Profile Picture"
+    width="120"
+    height="120"
+    style="display:block; margin:10px 0; border-radius:50%; object-fit:cover;"
+/>
+<input
+    type="file"
+    id="profilePicture"
+    name="profile_picture"
+    accept="image/*"
+    disabled
+/>
 <label>Full Name</label>
 <input disabled id="profileName" name="name" required type="text" value="<?= e($pageData['profile']['name'] ?? '') ?>"/>
 <label>Email</label>
 <input disabled id="profileEmail" name="email" required type="email" value="<?= e($pageData['profile']['email'] ?? '') ?>"/>
 <label>Role</label>
 <input disabled id="profileRole" name="profilerole" type="text" value="Admin"/>
+
 <label>Gender</label>
-<input disabled id="profileGender" name="gender" type="text" value="<?= e($pageData['profile']['gender'] ?? '') ?>"/>
+<select id="profileGender" name="gender" disabled>
+
+    <option value="Male"
+        <?= ($pageData['profile']['gender'] ?? '') === 'Male' ? 'selected' : '' ?>>
+        Male
+    </option>
+
+    <option value="Female"
+        <?= ($pageData['profile']['gender'] ?? '') === 'Female' ? 'selected' : '' ?>>
+        Female
+    </option>
+
+    <option value="Other"
+        <?= ($pageData['profile']['gender'] ?? '') === 'Other' ? 'selected' : '' ?>>
+        Other
+    </option>
+
+    <option value="Prefer not to say"
+        <?= ($pageData['profile']['gender'] ?? '') === 'Prefer not to say' ? 'selected' : '' ?>>
+        Prefer not to say
+    </option>
+</select>
+
 <label>Date of Birth</label>
 <input disabled id="profileDOB" name="dob" type="date" value="<?= e($pageData['profile']['dob'] ?? '') ?>"/>
 <label>Contact</label>

@@ -52,18 +52,39 @@ class UserModel
         return $user;
     }
 
-    public function updateProfile($id, $name, $gender, $dob, $contact, $address, $picture = null)
-    {
-        $conn = $this->connection();
-        if ($picture !== null) {
-            $stmt = $conn->prepare('UPDATE users SET name=?,gender=?,dob=?,contact=?,address=?,profile_picture=? WHERE id=?');
-            $stmt->bind_param('ssssssi', $name,$gender,$dob,$contact,$address,$picture,$id);
-        } else {
-            $stmt = $conn->prepare('UPDATE users SET name=?,gender=?,dob=?,contact=?,address=? WHERE id=?');
-            $stmt->bind_param('sssssi', $name,$gender,$dob,$contact,$address,$id);
-        }
-        $ok = $stmt->execute(); $stmt->close(); $conn->close(); return $ok;
+
+public function updateProfile($id, $name, $email, $gender, $dob, $contact, $address, $picture = null)
+{
+    $conn = $this->connection();
+
+    if ($picture !== null) {
+        $stmt = $conn->prepare(
+            'UPDATE users SET name=?, email=?, gender=?, dob=?, contact=?, address=?, profile_picture=? WHERE id=?'
+        );
+
+        $stmt->bind_param(
+            'sssssssi',
+            $name, $email, $gender, $dob, $contact, $address, $picture, $id
+        );
+    } else {
+        $stmt = $conn->prepare(
+            'UPDATE users SET name=?, email=?, gender=?, dob=?, contact=?, address=? WHERE id=?'
+        );
+
+        $stmt->bind_param(
+            'ssssssi',
+            $name, $email, $gender, $dob, $contact, $address, $id
+        );
     }
+
+    $ok = $stmt->execute();
+
+    $stmt->close();
+    $conn->close();
+
+    return $ok;
+}
+
 
     public function changePassword($id, $currentPassword, $newPassword)
     {
@@ -88,31 +109,102 @@ class UserModel
 
     public function getUserList()
     {
-        $conn=$this->connection(); $result=$conn->query('SELECT id,name,email,role,status,created_at FROM users ORDER BY id DESC');
-        $rows=$result ? $result->fetch_all(MYSQLI_ASSOC) : []; $conn->close(); return $rows;
+        $conn=$this->connection(); $result=$conn->query('SELECT id,name,email,role,status,gender, dob, contact, address, created_at FROM users ORDER BY id DESC');
+        $rows=$result ? $result->fetch_all(MYSQLI_ASSOC) : []; 
+        $conn->close(); 
+        return $rows;
     }
 
-    public function createByAdmin($name,$email,$role,$password,$status)
-    {
-        $conn=$this->connection(); $hash=password_hash($password,PASSWORD_DEFAULT);
-        $stmt=$conn->prepare('INSERT INTO users (name,email,role,password,status) VALUES (?,?,?,?,?)');
-        $stmt->bind_param('sssss',$name,$email,$role,$hash,$status); $ok=$stmt->execute();
-        $stmt->close();$conn->close();return $ok;
-    }
+   
+public function createByAdmin($name, $email, $role, $password, $status, $gender = null, $dob = null, $contact = null, $address = null)
+{
+    $conn = $this->connection();
+    $hash = password_hash($password, PASSWORD_DEFAULT);
+
+    $stmt = $conn->prepare(
+        'INSERT INTO users (name, email, role, password, status, gender, dob, contact, address)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    );
+
+    $stmt->bind_param(
+        'sssssssss',
+        $name,
+        $email,
+        $role,
+        $hash,
+        $status,
+        $gender,
+        $dob,
+        $contact,
+        $address
+    );
+
+    $ok = $stmt->execute();
+
+    $stmt->close();
+    $conn->close();
+
+    return $ok;
+}
 
     public function emailExistsForOtherUser($email,$id)
     {
         $conn=$this->connection();$stmt=$conn->prepare('SELECT id FROM users WHERE LOWER(email)=LOWER(?) AND id<>? LIMIT 1');$stmt->bind_param('si',$email,$id);$stmt->execute();$found=$stmt->get_result()->fetch_assoc();$stmt->close();$conn->close();return (bool)$found;
     }
 
-    public function updateByAdmin($id,$name,$email,$role,$status,$password='')
-    {
-        if(!$this->getUserById($id) || $this->emailExistsForOtherUser($email,$id))return false;
-        $conn=$this->connection();
-        if($password!==''){$hash=password_hash($password,PASSWORD_DEFAULT);$stmt=$conn->prepare('UPDATE users SET name=?,email=?,role=?,status=?,password=? WHERE id=?');$stmt->bind_param('sssssi',$name,$email,$role,$status,$hash,$id);}
-        else{$stmt=$conn->prepare('UPDATE users SET name=?,email=?,role=?,status=? WHERE id=?');$stmt->bind_param('ssssi',$name,$email,$role,$status,$id);}
-        $ok=$stmt->execute();$stmt->close();$conn->close();if($ok && ($password!=='' || $status==='Inactive'))$this->deleteRememberTokensForUser($id);return $ok;
+
+public function updateByAdmin(
+    $id, $name, $email, $role, $status,
+    $password = '', $gender = null, $dob = null,
+    $contact = null, $address = null
+) {
+    if (!$this->getUserById($id) || $this->emailExistsForOtherUser($email, $id)) {
+        return false;
     }
+
+    $conn = $this->connection();
+
+    if ($password !== '') {
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+
+        $stmt = $conn->prepare(
+            'UPDATE users
+             SET name=?, email=?, role=?, status=?, password=?,
+                 gender=?, dob=?, contact=?, address=?
+             WHERE id=?'
+        );
+
+        $stmt->bind_param(
+            'sssssssssi',
+            $name, $email, $role, $status, $hash,
+            $gender, $dob, $contact, $address, $id
+        );
+    } else {
+        $stmt = $conn->prepare(
+            'UPDATE users
+             SET name=?, email=?, role=?, status=?,
+                 gender=?, dob=?, contact=?, address=?
+             WHERE id=?'
+        );
+
+        $stmt->bind_param(
+            'ssssssssi',
+            $name, $email, $role, $status,
+            $gender, $dob, $contact, $address, $id
+        );
+    }
+
+    $ok = $stmt->execute();
+
+    $stmt->close();
+    $conn->close();
+
+    if ($ok && ($password !== '' || $status === 'Inactive')) {
+        $this->deleteRememberTokensForUser($id);
+    }
+
+    return $ok;
+}
 
     public function activeAdminCount()
     {
