@@ -6,16 +6,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Job Categories</title>
 <link href="<?= APP_BASE ?>/css/admin.css" rel="stylesheet"/>
-<link href="<?= APP_BASE ?>/css/job-categories.css" rel="stylesheet"/>
+<link href="<?= APP_BASE ?>/css/job-categories.css?v=<?= filemtime(APP_ROOT . '/css/job-categories.css') ?>" rel="stylesheet"/>
 <link href="<?= APP_BASE ?>/images/favicon.svg" rel="icon"/>
 <link rel="stylesheet" href="<?= APP_BASE ?>/css/php-validation.css">
 <script>window.APP_BASE = <?= json_encode(APP_BASE) ?>;</script>
 <link rel="stylesheet" href="<?= APP_BASE ?>/css/responsive.css">
 </head>
-<body><div><?php require APP_ROOT . '/View/Layouts/flash.php'; ?></div>
+
+<body>
+<div class="category-flash">
+    <?php require APP_ROOT . '/View/Layouts/flash.php'; ?>
+</div>
 <div class="header">
 <div class="logo">
-<img alt="JobPortal" src="<?= APP_BASE ?>/images/logo.svg"/>
+    <a href="<?= APP_BASE ?>/index.php">
+        <img alt="JobPortal" src="<?= APP_BASE ?>/images/logo.svg"/>
+    </a>
 </div>
 <h3>Job Categories</h3>
 <div class="user-info">
@@ -66,7 +72,17 @@
 <th>Status</th>
 <th>Action</th>
 </tr>
-<?php foreach (($pageData['categories'] ?? []) as $cat): ?><tr><td><?= (int)$cat['id'] ?></td><td><?= e($cat['category_name']) ?></td><td><?= e($cat['description']) ?></td><td><?= e($cat['status']) ?></td><td><button type="button" class="edit-btn" onclick="editCategory(<?= htmlspecialchars(json_encode($cat, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8') ?>)">Edit</button><form style="display:inline" method="post" action="<?= APP_BASE ?>/Controller/Forms/formController.php"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="form_type" value="admin-category-status"><input type="hidden" name="category_id" value="<?= (int)$cat['id'] ?>"><input type="hidden" name="status" value="<?= $cat['status']==='Active'?'Inactive':'Active' ?>"><button type="submit"><?= $cat['status']==='Active'?'Deactivate':'Activate' ?></button></form><form style="display:inline" method="post" action="<?= APP_BASE ?>/Controller/Forms/formController.php" onsubmit="return confirm('Delete this category? Jobs will not be deleted.')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="form_type" value="admin-category-delete"><input type="hidden" name="category_id" value="<?= (int)$cat['id'] ?>"><button class="delete-btn" type="submit">Delete</button></form></td></tr><?php endforeach; ?>
+<?php foreach (($pageData['categories'] ?? []) as $cat): ?><tr><td><?= (int)$cat['id'] ?></td><td><?= e($cat['category_name']) ?></td><td><?= e($cat['description']) ?></td><td><?= e($cat['status']) ?></td><td><button type="button" class="edit-btn" onclick="editCategory(<?= htmlspecialchars(json_encode($cat, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8') ?>)">Edit</button><form style="display:inline" method="post" action="<?= APP_BASE ?>/Controller/Forms/formController.php"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="form_type" value="admin-category-status"><input type="hidden" name="category_id" value="<?= (int)$cat['id'] ?>"><input type="hidden" name="status" value="<?= $cat['status']==='Active'?'Inactive':'Active' ?>">
+<button type="submit" class="<?= $cat['status'] === 'Active' ? 'deactivate-btn' : 'activate-btn' ?>">
+    <?= $cat['status'] === 'Active' ? 'Deactivate' : 'Activate' ?>
+</button></form>
+<form style="display:inline" method="post" action="<?= APP_BASE ?>/Controller/Forms/formController.php" onsubmit="return confirm('Delete this category? Jobs will not be deleted.')">
+    <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+    <input type="hidden" name="form_type" value="admin-category-delete">
+    <input type="hidden" name="category_id" value="<?= (int)$cat['id'] ?>">
+    <button class="delete-btn" type="submit">Delete</button>
+</form>
+</td></tr><?php endforeach; ?>
 <?php if (empty($pageData['categories'])): ?><tr><td colspan="5">No categories found.</td></tr><?php endif; ?>
 </table>
 </div>

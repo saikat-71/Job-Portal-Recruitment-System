@@ -96,7 +96,7 @@ class PortalModel
             'draft_jobs'=>['Draft Jobs',"SELECT j.id,j.title,c.company_name,j.location,j.status,j.created_at FROM jobs j LEFT JOIN companies c ON c.id=j.company_id WHERE j.status='Draft' ORDER BY j.created_at DESC"],
             'closed_jobs'=>['Closed Jobs',"SELECT j.id,j.title,c.company_name,j.location,j.status,j.created_at FROM jobs j LEFT JOIN companies c ON c.id=j.company_id WHERE j.status='Closed' ORDER BY j.created_at DESC"],
             'reviewed_jobs'=>['Reviewed Jobs',"SELECT j.id,j.title,c.company_name,j.location,j.status,j.created_at FROM jobs j LEFT JOIN companies c ON c.id=j.company_id WHERE j.status='Reviewed' ORDER BY j.created_at DESC"],
-            'categories'=>['Categories','SELECT id,category_name,description,status,created_at FROM job_categories ORDER BY category_name'],
+            'categories'=>['Categories','SELECT id,category_name,description,status,created_at FROM job_categories ORDER BY id ASC'],
             'applications'=>['Applications','SELECT a.id,u.name AS applicant_name,u.email,j.title AS job_title,a.status,a.applied_at FROM applications a JOIN users u ON u.id=a.seeker_id JOIN jobs j ON j.id=a.job_id ORDER BY a.applied_at DESC']
         ];
         if(!isset($map[$type]))return ['title'=>'Select a report','rows'=>[]];
